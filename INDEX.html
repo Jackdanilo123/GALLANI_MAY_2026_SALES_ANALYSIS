@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallani Suites – May 2026 Sales Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Mono:wght@400;500&family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:      #0D1B3E;
+  --navy2:     #1A2D5A;
+  --gold:      #C9A84C;
+  --gold-lt:   #F5DFA0;
+  --gold-dk:   #9A7A2C;
+  --white:     #FFFFFF;
+  --pale:      #E8EDF5;
+  --pale2:     #F4F6FB;
+  --green:     #1A7A4A;
+  --red:       #C0392B;
+  --amber:     #E67E22;
+  --input-bg:  #EAF1FF;
+  --calc-bg:   #FFFBEE;
+  --mono:      'DM Mono', monospace;
+  --head:      'Playfair Display', serif;
+  --sans:      'Josefin Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: #0A1528;
+  color: var(--navy);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── TOP HEADER ─────────────────────────────────────────────── */
+.master-header {
+  background: var(--navy);
+  border-bottom: 3px solid var(--gold);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.hotel-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hotel-crest {
+  width: 36px; height: 36px;
+  background: var(--gold);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.hotel-name {
+  font-family: var(--head);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.hotel-sub {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 300;
+  color: rgba(201,168,76,.7);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+.header-period {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-lt);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-align: right;
+}
+.header-balance {
+  font-size: 10px;
+  color: rgba(245,223,160,.6);
+  margin-top: 3px;
+}
+
+/* ── SHEET NAVIGATOR ────────────────────────────────────────── */
+.nav-bar {
+  background: var(--navy2);
+  border-bottom: 2px solid var(--gold-dk);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: sticky;
+  top: 64px;
+  z-index: 99;
+}
+.nav-bar::-webkit-scrollbar { display: none; }
+
+.nav-group-label {
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(201,168,76,.5);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 0 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.nav-divider {
+  width: 1px;
+  height: 28px;
+  background: rgba(201,168,76,.25);
+  flex-shrink: 0;
+  margin: 0 4px;
+}
+.nav-btn {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  color: rgba(245,223,160,.7);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all .15s;
+}
+.nav-btn:hover { color: var(--gold); background: rgba(201,168,76,.1); border-color: rgba(201,168,76,.3); }
+.nav-btn.active {
+  color: var(--navy);
+  background: var(--gold);
+  border-color: var(--gold);
+  font-weight: 700;
+}
+.nav-btn.summary { color: var(--gold-lt); font-weight: 700; }
+.nav-btn.summary.active { background: var(--gold-lt); color: var(--navy2); }
+
+/* ── MAIN WORKSPACE ─────────────────────────────────────────── */
+.workspace {
+  padding: 20px 20px 40px;
+  min-height: calc(100vh - 112px);
+}
+
+/* ── SHEET PANEL ────────────────────────────────────────────── */
+.sheet-panel { display: none; animation: fadeIn .2s ease; }
+.sheet-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── SHEET TITLE BANNER ─────────────────────────────────────── */
+.sheet-banner {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  border: 1px solid var(--gold-dk);
+  border-bottom: 3px solid var(--gold);
+  border-radius: 8px 8px 0 0;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheet-title {
+  font-family: var(--head);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+.sheet-date-info {
+  font-size: 11px;
+  font-weight: 300;
+  color: rgba(245,223,160,.7);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+.balance-pill {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: var(--green);
+  color: white;
+  transition: all .2s;
+}
+.balance-pill.error { background: var(--red); }
+.balance-pill.zero { background: rgba(201,168,76,.3); color: var(--gold); }
+
+/* ── TABLE WRAPPER ──────────────────────────────────────────── */
+.table-wrap {
+  background: white;
+  border: 1px solid var(--gold-dk);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  overflow-x: auto;
+  overflow-y: visible;
+  box-shadow: 0 8px 32px rgba(0,0,0,.35);
+}
+
+/* ── DAILY SHEET TABLE ──────────────────────────────────────── */
+table.daily-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12px;
+  min-width: 560px;
+}
+table.daily-tbl th, table.daily-tbl td {
+  border: 1px solid #D4C4A0;
+  padding: 0;
+}
+/* Header row */
+table.daily-tbl thead tr:first-child th {
+  background: var(--navy);
+  color: var(--gold);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 9px 10px;
+  text-align: center;
+  border-color: var(--gold-dk);
+}
+table.daily-tbl thead tr:first-child th:first-child { text-align: left; }
+
+/* Category label cells */
+.cat-label {
+  background: var(--navy);
+  color: var(--gold);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  text-align: left;
+  width: 140px;
+  border-color: var(--gold-dk);
+}
+.cat-label.section {
+  background: var(--navy2);
+  color: var(--gold-lt);
+  font-size: 9px;
+}
+.cat-label.total-row {
+  background: var(--navy);
+  color: var(--gold);
+  font-size: 11px;
+}
+
+/* Input cells */
+.inp-cell {
+  background: var(--input-bg);
+  text-align: right;
+}
+.inp-cell input {
+  width: 100%;
+  height: 36px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #0000CC;
+  font-weight: 500;
+  text-align: right;
+  padding: 0 10px;
+  cursor: text;
+}
+.inp-cell input:focus { background: #D6E4FF; }
+.inp-cell:nth-child(even) { background: #E4EDFF; }
+
+/* Calc/formula cells */
+.calc-cell {
+  background: var(--calc-bg);
+  text-align: right;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #000;
+  font-weight: 500;
+  border-left: 2px solid var(--gold-dk);
+}
+
+/* G/TOTAL row */
+.gtotal-cell {
+  background: var(--navy);
+  color: var(--gold);
+  text-align: right;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  border-color: var(--gold-dk);
+}
+
+/* Payment summary section */
+.pmt-section-hdr td {
+  background: var(--navy2);
+  color: var(--gold-lt);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border-color: var(--gold-dk);
+}
+.pmt-row td.cat-label { background: var(--navy2); color: var(--gold-lt); font-size: 10px; }
+.pmt-value {
+  background: var(--pale);
+  text-align: right;
+  padding: 9px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #000;
+}
+.pmt-total-row td.cat-label { background: var(--navy); color: var(--gold); }
+.pmt-total-value {
+  background: var(--navy);
+  color: var(--gold);
+  text-align: right;
+  padding: 9px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ── ANALYSIS SHEET ─────────────────────────────────────────── */
+table.analysis-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 11px;
+  min-width: 1400px;
+}
+table.analysis-tbl th, table.analysis-tbl td {
+  border: 1px solid #C8B87A;
+  padding: 0;
+}
+table.analysis-tbl thead th {
+  background: var(--navy);
+  color: var(--gold);
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  padding: 8px 4px;
+  text-align: center;
+  border-color: var(--gold-dk);
+  white-space: nowrap;
+}
+table.analysis-tbl thead th:first-child { text-align: left; padding-left: 10px; min-width: 110px; }
+.an-cat-label {
+  background: var(--navy2);
+  color: var(--gold-lt);
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 8px 10px;
+  border-color: var(--gold-dk);
+  white-space: nowrap;
+}
+.an-val {
+  text-align: right;
+  padding: 7px 6px;
+  font-size: 11px;
+  color: #111;
+  cursor: pointer;
+}
+.an-val:hover { background: rgba(201,168,76,.12) !important; }
+.an-total {
+  background: var(--calc-bg);
+  text-align: right;
+  padding: 7px 8px;
+  font-weight: 700;
+  color: #000;
+  border-left: 2px solid var(--gold-dk);
+}
+.an-pct {
+  background: var(--pale2);
+  text-align: center;
+  padding: 7px 5px;
+  color: var(--navy2);
+  font-size: 10px;
+}
+.an-gtotal td.an-cat-label { background: var(--navy); color: var(--gold); }
+.an-gtotal td.an-val, .an-gtotal td.an-total { background: var(--navy); color: var(--gold); font-weight: 700; border-color: var(--gold-dk); }
+.an-pmt-hdr td { background: var(--navy2); color: var(--gold-lt); font-family: var(--sans); font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 6px 10px; border-color: var(--gold-dk); }
+.an-pmt-val { background: var(--pale); text-align: right; padding: 7px 6px; }
+.bal-ok { background: #D4EDDA !important; color: var(--green) !important; font-weight: 700; font-size: 11px; text-align: center !important; }
+.bal-err { background: #FADBD8 !important; color: var(--red) !important; font-weight: 700; font-size: 11px; text-align: center !important; }
+.bal-zero { background: var(--navy) !important; color: var(--gold) !important; font-size: 11px; text-align: center !important; }
+
+/* ── MONTHLY SHEET ──────────────────────────────────────────── */
+table.monthly-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+table.monthly-tbl th { background: var(--navy); color: var(--gold); font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 9px 10px; text-align: center; border: 1px solid var(--gold-dk); }
+table.monthly-tbl th:first-child { text-align: left; min-width: 130px; }
+table.monthly-tbl td { border: 1px solid #D4C4A0; }
+.mo-cat { background: var(--navy2); color: var(--gold-lt); font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 9px 14px; border-color: var(--gold-dk); }
+.mo-val { background: var(--pale2); text-align: right; padding: 9px 10px; color: #555; font-size: 11px; }
+.mo-active { background: var(--calc-bg) !important; color: #000 !important; font-weight: 700; }
+.mo-total { background: var(--calc-bg); text-align: right; padding: 9px 10px; font-weight: 700; color: #000; border-left: 2px solid var(--gold-dk); }
+.mo-pct { background: var(--pale); text-align: center; padding: 9px 8px; color: var(--navy2); font-size: 11px; }
+.mo-gtotal td.mo-cat { background: var(--navy); color: var(--gold); }
+.mo-gtotal td.mo-val, .mo-gtotal td.mo-total { background: var(--navy); color: var(--gold); font-weight: 700; border-color: var(--gold-dk); }
+.mo-gtotal td.mo-pct { background: var(--navy); color: var(--gold); border-color: var(--gold-dk); }
+
+/* ── WEEKLY BREAKDOWN ───────────────────────────────────────── */
+.section-divider {
+  background: var(--gold);
+  height: 4px;
+  margin: 0;
+}
+.week-header-row { background: var(--navy2) !important; }
+.week-header-row td { background: var(--navy2); color: var(--gold-lt); font-family: var(--sans); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 8px 10px; border-color: var(--gold-dk); text-align: center; }
+.wk-val { background: var(--pale2); text-align: right; padding: 8px 8px; font-size: 11px; }
+.wk-pct { background: var(--pale); text-align: center; padding: 8px 5px; font-size: 10px; color: var(--navy2); }
+.wk-gtotal td { background: #1A2D5A; color: var(--gold); font-weight: 700; font-size: 11px; border-color: var(--gold-dk); padding: 8px 10px; text-align: right; }
+.wk-gtotal td:first-child { text-align: left; }
+
+/* ── UTILITY ────────────────────────────────────────────────── */
+.stripe-a { background: var(--pale2); }
+.stripe-b { background: var(--white); }
+.num { font-family: var(--mono); }
+.section-gap { height: 20px; background: transparent; border: none; }
+
+/* ── LEGEND BAR ─────────────────────────────────────────────── */
+.legend-bar {
+  display: flex;
+  gap: 20px;
+  padding: 10px 24px;
+  background: rgba(255,255,255,.05);
+  border-radius: 6px;
+  margin: 12px 0 8px;
+  flex-wrap: wrap;
+}
+.legend-item { display: flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 600; color: rgba(245,223,160,.8); letter-spacing: 1px; text-transform: uppercase; font-family: var(--sans); }
+.legend-swatch { width: 14px; height: 14px; border-radius: 3px; }
+
+/* Print button */
+.print-btn {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--navy);
+  background: var(--gold);
+  border: none;
+  border-radius: 4px;
+  padding: 7px 18px;
+  cursor: pointer;
+  transition: background .2s;
+}
+.print-btn:hover { background: var(--gold-lt); }
+
+@media print {
+  .master-header, .nav-bar, .legend-bar, .print-btn { display: none; }
+  .sheet-panel { display: block !important; }
+  body { background: white; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ MASTER HEADER ═══════════════ -->
+<header class="master-header">
+  <div class="hotel-brand">
+    <div class="hotel-crest"></div>
+    <div>
+      <div class="hotel-name">Gallani Suites</div>
+      <div class="hotel-sub">Hospitality &amp; Leisure</div>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div class="header-period">MAY 2026 – DAILY SALES ANALYSIS</div>
+    <div class="header-balance" id="hdr-balance">Enter data to begin tracking</div>
+  </div>
+</header>
+
+<!-- ═══════════════ NAVIGATION BAR ═══════════════ -->
+<nav class="nav-bar" id="nav-bar">
+  <span class="nav-group-label">DAILY SHEETS</span>
+  <!-- Day buttons injected by JS -->
+  <div class="nav-divider"></div>
+  <button class="nav-btn summary active" onclick="showSheet('analysis')">DAILY ANALYSIS</button>
+  <button class="nav-btn summary" onclick="showSheet('monthly')">MONTHLY</button>
+</nav>
+
+<!-- ═══════════════ WORKSPACE ═══════════════ -->
+<div class="workspace">
+
+  <div class="legend-bar">
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--input-bg);border:1px solid #9ab"></div>Input Cell</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--calc-bg);border:1px solid #c8b"></div>Auto-Calculated</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--navy);border:1px solid var(--gold-dk)"></div>Grand Total</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#D4EDDA;border:1px solid #a8d5b5"></div>Balanced ✓</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#FADBD8;border:1px solid #f1a9a0"></div>Not Balanced ✗</div>
+    <div style="margin-left:auto">
+      <button class="print-btn" onclick="window.print()">⎙ Print</button>
+    </div>
+  </div>
+
+  <!-- ── 31 DAILY SHEETS ── -->
+  <div id="daily-sheets-container"></div>
+
+  <!-- ── DAILY ANALYSIS SHEET ── -->
+  <div class="sheet-panel active" id="panel-analysis">
+    <div class="sheet-banner">
+      <div>
+        <div class="sheet-title">Daily Sales Analysis – May 2026</div>
+        <div class="sheet-date-info">Revenue &amp; Payment Method Breakdown · All 31 Days</div>
+      </div>
+      <span class="balance-pill" id="analysis-bal-pill">—</span>
+    </div>
+    <div class="table-wrap">
+      <div id="analysis-content"></div>
+    </div>
+  </div>
+
+  <!-- ── MONTHLY ANALYSIS SHEET ── -->
+  <div class="sheet-panel" id="panel-monthly">
+    <div class="sheet-banner">
+      <div>
+        <div class="sheet-title">Monthly Sales Analysis – 2026</div>
+        <div class="sheet-date-info">Full Year Overview · May 2026 Live · All Figures in ₦</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div id="monthly-content"></div>
+    </div>
+  </div>
+
+</div><!-- /workspace -->
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  DATA MODEL
+// ═══════════════════════════════════════════════════════════
+const CATS = ['FOOD','BEVERAGE','ROOM','GYM','LAUNDRY','SPA','POOL','HALL','GALLERY'];
+const PMTS = ['POS','TRANSFER','CASH','O/STANDING'];
+const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+// 31 days × 9 categories × 4 payment methods
+const state = {
+  days: Array.from({length:31}, () => {
+    const obj = {};
+    CATS.forEach(c => { obj[c] = [0,0,0,0]; });
+    return obj;
+  }),
+  currentSheet: 'analysis'
+};
+
+// Ordinal suffix
+function ord(n) {
+  if ([11,12,13].includes(n)) return n+'TH';
+  return n+({1:'ST',2:'ND',3:'RD'}[n%10]||'TH');
+}
+
+// ── Derived calculations ──────────────────────────────────
+function calcDay(dIdx) {
+  const day = state.days[dIdx];
+  let grand = 0;
+  const catTots = {};
+  const pmtTots = [0,0,0,0]; // POS,TRANSFER,CASH,O/STANDING
+
+  CATS.forEach(cat => {
+    const vals = day[cat];
+    const rowTot = vals.reduce((a,b)=>a+b,0);
+    catTots[cat] = { vals, rowTot };
+    grand += rowTot;
+    vals.forEach((v,i) => pmtTots[i] += v);
+  });
+
+  const pmtGrand = pmtTots.reduce((a,b)=>a+b,0);
+  return { catTots, grand, pmtTots, pmtGrand, balanced: grand === pmtGrand };
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FORMAT HELPERS
+// ═══════════════════════════════════════════════════════════
+function fmt(n) {
+  if (n === 0) return '–';
+  return '₦' + n.toLocaleString('en-NG');
+}
+function pct(n, total) {
+  if (!total) return '–';
+  return (n/total*100).toFixed(1)+'%';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BUILD DAILY SHEET HTML
+// ═══════════════════════════════════════════════════════════
+function buildDailySheet(dIdx) {
+  const d = dIdx + 1;
+  const id = `panel-day-${d}`;
+
+  // Date display
+  const dateStr = `${ord(d)} May 2026`;
+
+  let html = `
+  <div class="sheet-panel" id="${id}">
+    <div class="sheet-banner">
+      <div>
+        <div class="sheet-title">Daily Sales Summary – ${dateStr}</div>
+        <div class="sheet-date-info">Gallani Suites · Section 1 · 24 Hours</div>
+      </div>
+      <span class="balance-pill zero" id="bal-pill-${d}">—</span>
+    </div>
+    <div class="table-wrap">
+      <table class="daily-tbl" id="tbl-day-${d}">
+        <thead>
+          <tr>
+            <th>REVENUE CATEGORY</th>
+            <th>POS (₦)</th>
+            <th>TRANSFER (₦)</th>
+            <th>CASH (₦)</th>
+            <th>O/STANDING (₦)</th>
+            <th>ROW TOTAL (₦)</th>
+          </tr>
+        </thead>
+        <tbody>`;
+
+  CATS.forEach((cat, ci) => {
+    const stripe = ci%2===0 ? 'stripe-a':'stripe-b';
+    html += `<tr class="${stripe}">
+      <td class="cat-label">${cat}</td>`;
+    PMTS.forEach((pmt, pi) => {
+      html += `<td class="inp-cell">
+        <input type="number" min="0" step="500"
+          id="inp-${d}-${ci}-${pi}"
+          value="0"
+          oninput="onInput(${dIdx},${ci},${pi},this.value)"
+          onfocus="this.select()"
+          aria-label="${cat} ${pmt}">
+      </td>`;
+    });
+    html += `<td class="calc-cell" id="rowtot-${d}-${ci}">–</td></tr>`;
+  });
+
+  // G/TOTAL row
+  html += `<tr>
+    <td class="cat-label total-row">G / TOTAL</td>`;
+  PMTS.forEach((_,pi)=>{
+    html += `<td class="gtotal-cell" id="coltot-${d}-${pi}">–</td>`;
+  });
+  html += `<td class="gtotal-cell" id="grandtot-${d}">–</td></tr>`;
+
+  // Payment summary
+  html += `
+  </tbody>
+  </table>
+
+  <!-- Payment summary -->
+  <table class="daily-tbl" style="margin-top:2px">
+    <tbody>
+      <tr class="pmt-section-hdr"><td colspan="2">PAYMENT METHOD SUMMARY</td></tr>`;
+
+  PMTS.forEach((pmt,pi)=>{
+    html += `<tr class="pmt-row">
+      <td class="cat-label section">${pmt}</td>
+      <td class="pmt-value" id="pmtsumm-${d}-${pi}">–</td>
+    </tr>`;
+  });
+
+  html += `<tr class="pmt-row">
+      <td class="cat-label section">DISCOUNT</td>
+      <td class="pmt-value"><input type="number" min="0" step="500"
+        id="inp-disc-${d}" value="0"
+        oninput="updateDay(${dIdx})"
+        onfocus="this.select()"
+        style="width:100%;height:34px;border:none;background:var(--input-bg);font-family:var(--mono);font-size:12px;color:#0000CC;text-align:right;padding:0 10px;"
+        aria-label="Discount"></td>
+    </tr>
+    <tr class="pmt-total-row">
+      <td class="cat-label total-row">NET G/TOTAL</td>
+      <td class="pmt-total-value" id="pmtgrand-${d}">–</td>
+    </tr>
+    <tr>
+      <td class="cat-label section" style="background:transparent;color:var(--navy);font-size:10px;">BALANCE CHECK</td>
+      <td style="padding:6px 12px;font-family:var(--sans);font-size:11px;font-weight:700;" id="bal-cell-${d}">—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div><!-- /table-wrap -->
+  </div><!-- /sheet-panel -->`;
+
+  return html;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT DAILY SHEETS IN DOM
+// ═══════════════════════════════════════════════════════════
+function initDailySheets() {
+  const nav = document.getElementById('nav-bar');
+  const container = document.getElementById('daily-sheets-container');
+
+  let dailyHTML = '';
+  for (let d=1; d<=31; d++) {
+    // Nav button
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn';
+    btn.id = `nav-day-${d}`;
+    btn.textContent = d < 10 ? `0${d}` : `${d}`;
+    btn.onclick = (()=>{ const day=d; return ()=>showSheet(`day-${day}`); })();
+    nav.insertBefore(btn, nav.querySelector('.nav-divider'));
+
+    dailyHTML += buildDailySheet(d-1);
+  }
+  container.innerHTML = dailyHTML;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function showSheet(key) {
+  // Hide all panels
+  document.querySelectorAll('.sheet-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+
+  let panelId, btnId;
+  if (key === 'analysis') {
+    panelId = 'panel-analysis';
+    renderAnalysis();
+  } else if (key === 'monthly') {
+    panelId = 'panel-monthly';
+    renderMonthly();
+  } else {
+    // day-N
+    const d = key.replace('day-','');
+    panelId = `panel-day-${d}`;
+    btnId = `nav-day-${d}`;
+  }
+
+  const panel = document.getElementById(panelId);
+  if (panel) {
+    panel.classList.add('active');
+    panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  if (btnId) {
+    const btn = document.getElementById(btnId);
+    if (btn) { btn.classList.add('active'); btn.scrollIntoView({behavior:'smooth',inline:'center'}); }
+  } else if (key==='analysis') {
+    document.querySelectorAll('.nav-btn.summary')[0]?.classList.add('active');
+  } else if (key==='monthly') {
+    document.querySelectorAll('.nav-btn.summary')[1]?.classList.add('active');
+  }
+
+  state.currentSheet = key;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INPUT HANDLER
+// ═══════════════════════════════════════════════════════════
+function onInput(dIdx, catIdx, pmtIdx, raw) {
+  const v = parseFloat(raw) || 0;
+  state.days[dIdx][CATS[catIdx]][pmtIdx] = v;
+  updateDay(dIdx);
+}
+
+function updateDay(dIdx) {
+  const d = dIdx + 1;
+  const calc = calcDay(dIdx);
+
+  // Row totals
+  CATS.forEach((cat,ci)=>{
+    const el = document.getElementById(`rowtot-${d}-${ci}`);
+    if (el) el.textContent = fmt(calc.catTots[cat].rowTot);
+  });
+
+  // Column totals (G/TOTAL row)
+  calc.pmtTots.forEach((v,pi)=>{
+    const el = document.getElementById(`coltot-${d}-${pi}`);
+    if (el) el.textContent = fmt(v);
+  });
+  const gtEl = document.getElementById(`grandtot-${d}`);
+  if (gtEl) gtEl.textContent = fmt(calc.grand);
+
+  // Payment summary
+  calc.pmtTots.forEach((v,pi)=>{
+    const el = document.getElementById(`pmtsumm-${d}-${pi}`);
+    if (el) el.textContent = fmt(v);
+  });
+
+  // Discount
+  const disc = parseFloat(document.getElementById(`inp-disc-${d}`)?.value)||0;
+  const net = calc.pmtGrand - disc;
+  const netEl = document.getElementById(`pmtgrand-${d}`);
+  if (netEl) netEl.textContent = fmt(net);
+
+  // Balance check
+  const balEl = document.getElementById(`bal-cell-${d}`);
+  const pillEl = document.getElementById(`bal-pill-${d}`);
+  if (calc.grand === 0) {
+    if (balEl) { balEl.textContent='—'; balEl.style='color:var(--navy2)'; }
+    if (pillEl) { pillEl.textContent='—'; pillEl.className='balance-pill zero'; }
+  } else if (calc.grand === net) {
+    if (balEl) { balEl.textContent='✓ BALANCED'; balEl.style='color:var(--green);'; }
+    if (pillEl) { pillEl.textContent='✓ BALANCED'; pillEl.className='balance-pill'; }
+  } else {
+    const diff = calc.grand - net;
+    if (balEl) { balEl.textContent=`✗ OFF BY ${fmt(Math.abs(diff))}`; balEl.style='color:var(--red);'; }
+    if (pillEl) { pillEl.textContent='✗ NOT BALANCED'; pillEl.className='balance-pill error'; }
+  }
+
+  // Update header & nav badge
+  updateHeaderStats();
+}
+
+function updateHeaderStats() {
+  let totalRevenue = 0;
+  let daysWithData = 0;
+  for(let i=0;i<31;i++) {
+    const c = calcDay(i);
+    if (c.grand > 0) { totalRevenue += c.grand; daysWithData++; }
+  }
+  const hdr = document.getElementById('hdr-balance');
+  if (hdr) {
+    if (totalRevenue === 0) hdr.textContent = 'Enter data to begin tracking';
+    else hdr.textContent = `Month-to-Date: ${fmt(totalRevenue)} · ${daysWithData} day${daysWithData!==1?'s':''} active`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER DAILY ANALYSIS SHEET
+// ═══════════════════════════════════════════════════════════
+function renderAnalysis() {
+  const container = document.getElementById('analysis-content');
+
+  // Build per-day calculated data
+  const dayCalcs = state.days.map((_,i)=>calcDay(i));
+  const totalGrand = dayCalcs.reduce((a,c)=>a+c.grand, 0);
+
+  // Revenue matrix totals
+  const catMonthTots = {};
+  CATS.forEach(cat=>{
+    catMonthTots[cat] = dayCalcs.reduce((a,c)=>a+c.catTots[cat].rowTot, 0);
+  });
+  const pmtMonthTots = [0,1,2,3].map(pi=>dayCalcs.reduce((a,c)=>a+c.pmtTots[pi],0));
+
+  let html = `<table class="analysis-tbl"><thead><tr>
+    <th>CATEGORY</th>`;
+  for(let d=1;d<=31;d++) html += `<th>${ord(d).replace('TH','').replace('ST','').replace('ND','').replace('RD','')}${['1','21','31'].includes(String(d))?'st':['2','22'].includes(String(d))?'nd':d===3?'rd':'th'}</th>`;
+  html += `<th>TOTAL ₦</th><th>%</th></tr></thead><tbody>`;
+
+  // Revenue section header
+  html += `<tr><td colspan="35" class="an-cat-label" style="font-size:9px;letter-spacing:2px;background:var(--navy)">REVENUE BY CATEGORY</td></tr>`;
+
+  CATS.forEach((cat,ci)=>{
+    const stripe = ci%2===0?'style="background:var(--pale2)"':'style="background:var(--white)"';
+    html += `<tr>
+      <td class="an-cat-label">${cat}</td>`;
+    dayCalcs.forEach((dc,di)=>{
+      const v = dc.catTots[cat].rowTot;
+      html += `<td class="an-val" ${stripe} onclick="showSheet('day-${di+1}')">${v?fmt(v):'–'}</td>`;
+    });
+    html += `<td class="an-total">${fmt(catMonthTots[cat])}</td>
+      <td class="an-pct">${pct(catMonthTots[cat],totalGrand)}</td></tr>`;
+  });
+
+  // G/TOTAL row
+  html += `<tr class="an-gtotal"><td class="an-cat-label">G/TOTAL</td>`;
+  dayCalcs.forEach(dc=>{
+    html += `<td class="an-val">${dc.grand?fmt(dc.grand):'–'}</td>`;
+  });
+  html += `<td class="an-total">${fmt(totalGrand)}</td><td class="an-pct">100%</td></tr>`;
+
+  // Divider
+  html += `<tr><td colspan="35" class="section-divider" style="height:5px;background:var(--gold);padding:0;border:none"></td></tr>`;
+
+  // Payment section
+  html += `<tr class="an-pmt-hdr"><td colspan="35">PAYMENT METHOD BREAKDOWN</td></tr>`;
+  PMTS.forEach((pmt,pi)=>{
+    const stripe = pi%2===0?'style="background:var(--pale)"':'style="background:var(--white)"';
+    html += `<tr><td class="an-cat-label" style="background:var(--navy2);color:var(--gold-lt)">${pmt}</td>`;
+    dayCalcs.forEach(dc=>{
+      const v = dc.pmtTots[pi];
+      html += `<td class="an-pmt-val" ${stripe}>${v?fmt(v):'–'}</td>`;
+    });
+    html += `<td class="an-total">${fmt(pmtMonthTots[pi])}</td>
+      <td class="an-pct">${pct(pmtMonthTots[pi],totalGrand)}</td></tr>`;
+  });
+
+  // Payment G/TOTAL
+  const pmtGrandMonth = pmtMonthTots.reduce((a,b)=>a+b,0);
+  html += `<tr class="an-gtotal"><td class="an-cat-label">PAYMENT TOTAL</td>`;
+  dayCalcs.forEach(dc=>{
+    html += `<td class="an-val">${dc.pmtGrand?fmt(dc.pmtGrand):'–'}</td>`;
+  });
+  html += `<td class="an-total">${fmt(pmtGrandMonth)}</td><td class="an-pct">—</td></tr>`;
+
+  // Balance row
+  html += `<tr><td class="an-cat-label" style="background:var(--navy2);color:var(--gold-lt);font-size:9px">BALANCE</td>`;
+  dayCalcs.forEach(dc=>{
+    if (dc.grand === 0 && dc.pmtGrand === 0) {
+      html += `<td class="bal-zero">—</td>`;
+    } else if (dc.grand === dc.pmtGrand) {
+      html += `<td class="bal-ok">✓</td>`;
+    } else {
+      html += `<td class="bal-err">✗</td>`;
+    }
+  });
+  const mthBalanced = totalGrand === pmtGrandMonth;
+  html += `<td class="${totalGrand===0?'bal-zero':mthBalanced?'bal-ok':'bal-err'}">${totalGrand===0?'—':mthBalanced?'✓ OK':'✗ OFF'}</td><td class="an-pct"></td></tr>`;
+
+  html += `</tbody></table>`;
+
+  // Weekly breakdown
+  const WEEKS = [
+    ['1ST – 7TH MAY',   0, 6],
+    ['8TH – 14TH MAY',  7, 13],
+    ['15TH – 21ST MAY', 14, 20],
+    ['22ND – 28TH MAY', 21, 27],
+    ['29TH – 31ST MAY', 28, 30],
+  ];
+
+  html += `<br><table class="analysis-tbl" style="min-width:auto;width:100%">
+    <thead><tr><th style="min-width:110px">CATEGORY</th>`;
+  WEEKS.forEach(([lbl])=>html+=`<th>${lbl}</th><th>%</th>`);
+  html += `<th>MONTH TOTAL</th><th>%</th></tr></thead><tbody>`;
+
+  CATS.forEach((cat,ci)=>{
+    const stripe = ci%2===0?'style="background:var(--pale2)"':'style="background:var(--white)"';
+    html += `<tr><td class="an-cat-label">${cat}</td>`;
+    WEEKS.forEach(([,s,e])=>{
+      let wkTot = 0;
+      for(let i=s;i<=e;i++) wkTot += dayCalcs[i].catTots[cat].rowTot;
+      html += `<td class="wk-val" ${stripe}>${fmt(wkTot)}</td>
+               <td class="wk-pct" ${stripe}>${pct(wkTot, catMonthTots[cat])}</td>`;
+    });
+    html += `<td class="an-total">${fmt(catMonthTots[cat])}</td>
+             <td class="an-pct">${pct(catMonthTots[cat],totalGrand)}</td></tr>`;
+  });
+
+  html += `<tr class="wk-gtotal"><td>G/TOTAL</td>`;
+  WEEKS.forEach(([,s,e])=>{
+    let wkTot = 0;
+    for(let i=s;i<=e;i++) wkTot += dayCalcs[i].grand;
+    html += `<td>${fmt(wkTot)}</td><td>${pct(wkTot,totalGrand)}</td>`;
+  });
+  html += `<td>${fmt(totalGrand)}</td><td>100%</td></tr>`;
+  html += `</tbody></table>`;
+
+  container.innerHTML = html;
+
+  // Update pill
+  const pill = document.getElementById('analysis-bal-pill');
+  if (pill) {
+    if (totalGrand === 0) { pill.textContent='—'; pill.className='balance-pill zero'; }
+    else if (totalGrand === pmtGrandMonth) { pill.textContent='✓ BALANCED'; pill.className='balance-pill'; }
+    else { pill.textContent='✗ CHECK FIGURES'; pill.className='balance-pill error'; }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER MONTHLY SHEET
+// ═══════════════════════════════════════════════════════════
+function renderMonthly() {
+  const container = document.getElementById('monthly-content');
+  const dayCalcs = state.days.map((_,i)=>calcDay(i));
+  const totalGrand = dayCalcs.reduce((a,c)=>a+c.grand, 0);
+  const catMonthTots = {};
+  CATS.forEach(cat=>{ catMonthTots[cat]=dayCalcs.reduce((a,c)=>a+c.catTots[cat].rowTot,0); });
+  const pmtMonthTots = [0,1,2,3].map(pi=>dayCalcs.reduce((a,c)=>a+c.pmtTots[pi],0));
+  const pmtGrandMonth = pmtMonthTots.reduce((a,b)=>a+b,0);
+
+  let html=`<table class="monthly-tbl"><thead><tr>
+    <th>CATEGORY</th>`;
+  MONTHS.forEach(m=>html+=`<th>${m}</th>`);
+  html+=`<th>TOTAL ₦</th><th>%</th></tr></thead><tbody>`;
+
+  // Revenue header
+  html+=`<tr><td colspan="16" class="mo-cat" style="background:var(--navy);font-size:10px;letter-spacing:2px">REVENUE BY CATEGORY · 2026</td></tr>`;
+
+  CATS.forEach((cat,ci)=>{
+    const stripe=ci%2===0?'mo-val':'mo-val';
+    html+=`<tr><td class="mo-cat">${cat}</td>`;
+    MONTHS.forEach((m,mi)=>{
+      const v = mi===4 ? catMonthTots[cat] : 0;
+      const cls = mi===4 ? 'mo-active' : 'mo-val';
+      html+=`<td class="${cls}">${mi===4 && v ? fmt(v) : mi===4 ? fmt(0) : '–'}</td>`;
+    });
+    const rowTot = catMonthTots[cat];
+    html+=`<td class="mo-total">${fmt(rowTot)}</td>
+           <td class="mo-pct">${pct(rowTot,totalGrand)}</td></tr>`;
+  });
+
+  // G/TOTAL
+  html+=`<tr class="mo-gtotal"><td class="mo-cat">G/TOTAL</td>`;
+  MONTHS.forEach((_,mi)=>{
+    const v = mi===4 ? totalGrand : 0;
+    html+=`<td class="mo-val ${mi===4?'mo-active':''}">${mi===4 && v ? fmt(v) : mi===4 ? fmt(0) : '–'}</td>`;
+  });
+  html+=`<td class="mo-total">${fmt(totalGrand)}</td><td class="mo-pct">100%</td></tr>`;
+
+  // Divider
+  html+=`<tr><td colspan="16" style="height:5px;background:var(--gold);padding:0;border:none"></td></tr>`;
+
+  // Payment section
+  html+=`<tr><td colspan="16" class="mo-cat" style="background:var(--navy);font-size:10px;letter-spacing:2px">PAYMENT METHOD BREAKDOWN</td></tr>`;
+
+  PMTS.forEach((pmt,pi)=>{
+    html+=`<tr><td class="mo-cat" style="background:var(--navy2);color:var(--gold-lt)">${pmt}</td>`;
+    MONTHS.forEach((_,mi)=>{
+      const v = mi===4 ? pmtMonthTots[pi] : 0;
+      const cls = mi===4 ? 'mo-active' : 'mo-val';
+      html+=`<td class="${cls}">${mi===4 && v ? fmt(v) : mi===4 ? fmt(0) : '–'}</td>`;
+    });
+    html+=`<td class="mo-total">${fmt(pmtMonthTots[pi])}</td>
+           <td class="mo-pct">${pct(pmtMonthTots[pi],pmtGrandMonth)}</td></tr>`;
+  });
+
+  // Net G/TOTAL
+  html+=`<tr class="mo-gtotal"><td class="mo-cat">NET G/TOTAL</td>`;
+  MONTHS.forEach((_,mi)=>{
+    const v = mi===4 ? pmtGrandMonth : 0;
+    html+=`<td class="mo-val ${mi===4?'mo-active':''}">${mi===4 && v ? fmt(v) : mi===4 ? fmt(0) : '–'}</td>`;
+  });
+  html+=`<td class="mo-total">${fmt(pmtGrandMonth)}</td><td class="mo-pct">100%</td></tr>`;
+
+  html+=`</tbody></table>`;
+  container.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', ()=>{
+  initDailySheets();
+  renderAnalysis();
+  renderMonthly();
+  showSheet('analysis');
+});
+</script>
+</body>
+</html>
